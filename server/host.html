@@ -1,17 +1,309 @@
 <!doctype html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>מנחה · זירת הבינה</title>
-<style>body{font-family:Heebo,system-ui,sans-serif;background:#06080d;color:#f3f5f8;max-width:640px;margin:40px auto;padding:0 16px}h1{font-weight:900}button{font:inherit;font-weight:800;font-size:18px;padding:12px 22px;border-radius:10px;border:0;background:#e5ba72;color:#1a1206;cursor:pointer;margin-inline-end:8px}button.ghost{background:#1b212b;color:#f3f5f8}.slot{background:#0d1118;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 16px;margin:10px 0}.muted{color:#9aa4b2}a{color:#6ee7ff}</style></head>
-<body><h1>עמוד מנחה — זירת הבינה</h1>
-<p><a href="/?mode=live" target="_blank">פתיחת מסך השידור ↗</a></p>
-<div id="slots"></div><p id="status" class="muted"></p>
-<p><button id="start">התחלת קרב</button><button id="lobby" class="ghost">קרב חדש (איפוס)</button></p>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חדר הבקרה · זירת הבינה</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23101722'/%3E%3Cpath d='M24 5 43 24 24 43 5 24Z' fill='none' stroke='%23e5ba72' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090e; --bg2:#0b0f16; --card:#10151e; --card2:#141a25; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --ink:#f2f4f7; --ink2:#c3cad4; --muted:#7f8a99; --gold:#e5ba72; --gold2:#f3d39c;
+  --ok:#4ade80; --wait:#f5b547; --live:#ff4d5e; --c0:#6ee7ff; --c1:#ff5a5a;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  radial-gradient(1200px 500px at 50% -180px,rgba(229,186,114,.10),transparent 70%),
+  radial-gradient(800px 400px at 100% 100%,rgba(110,231,255,.05),transparent 70%),var(--bg)}
+button{font:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+/* ---------- top bar ---------- */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:14px 28px;
+  background:rgba(7,9,14,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;flex:none}
+.brand small{display:block;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.4px}
+.brand h1{margin:0;font-size:21px;font-weight:900;line-height:1.1}
+.status{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px;
+  background:var(--card2);border:1px solid var(--line2)}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.status.running{background:rgba(255,77,94,.12);border-color:rgba(255,77,94,.4);color:#ffd5d9}
+.status.running i{background:var(--live);box-shadow:0 0 0 0 rgba(255,77,94,.6);animation:pulse 1.6s infinite}
+.status.lobby i{background:var(--wait)}
+.status.finished{background:rgba(229,186,114,.12);border-color:rgba(229,186,114,.4);color:var(--gold2)}
+.status.finished i{background:var(--gold)}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(255,77,94,0)}100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}}
+.meta{display:flex;gap:22px;color:var(--muted);font-size:14px}
+.meta span{display:inline-flex;gap:7px}.meta b{color:var(--ink);font-weight:800}
+.spacer{flex:1}
+.ghost-link{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;color:var(--ink);text-decoration:none;
+  font-weight:700;font-size:14px;border:1px solid var(--line2);background:var(--card)}
+.ghost-link:hover{border-color:rgba(229,186,114,.5);color:var(--gold2)}
+
+/* ---------- layout ---------- */
+main>*,aside>*,.versus>*,.conn>*,.links>*{min-width:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;padding:24px 28px 40px;max-width:1440px;margin:0 auto}
+.panel{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--r)}
+.panel-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0}
+.panel-h h2{margin:0;font-size:15px;font-weight:800;color:var(--ink2)}
+.panel-h span{font-size:13px;color:var(--muted)}
+
+/* ---------- fighters ---------- */
+.versus{display:grid;grid-template-columns:1fr 64px 1fr;align-items:stretch;gap:0}
+.vs{display:flex;align-items:center;justify-content:center}
+.vs span{font-weight:900;font-size:22px;color:var(--muted);letter-spacing:1px;font-style:italic}
+.fighter{position:relative;overflow:hidden;padding:22px 22px 20px;border-radius:var(--r);border:1px solid var(--line);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 13%,var(--card)) 0%,var(--card) 45%,var(--bg2) 100%)}
+.fighter::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--fc),var(--fg))}
+.fighter.won{border-color:color-mix(in srgb,var(--gold) 60%,transparent);box-shadow:0 0 0 1px rgba(229,186,114,.25),0 20px 60px -20px rgba(229,186,114,.35)}
+.f-top{display:flex;gap:14px;align-items:center}
+.avatar{width:58px;height:58px;flex:none;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:26px;color:#0a0d12;
+  background:linear-gradient(145deg,var(--fp),var(--fc));box-shadow:0 0 28px -6px var(--fg)}
+.f-name{font-size:24px;font-weight:900;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-motto{color:var(--muted);font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-who{min-width:0;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink2)}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.ok{color:var(--ok);background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.25)}
+.chip.wait{color:var(--wait);background:rgba(245,181,71,.08);border-color:rgba(245,181,71,.25)}
+.chip.think i{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.bars{margin-top:18px;display:grid;gap:10px}
+.bar-l{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:5px}
+.bar-l b{color:var(--ink);font-weight:800}
+.track{height:12px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.track.thin{height:6px}
+.track i{display:block;height:100%;border-radius:inherit;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.hp i{background:linear-gradient(90deg,#4ade80,#a3e635)}
+.hp.mid i{background:linear-gradient(90deg,#f5b547,#fcd34d)}
+.hp.low i{background:linear-gradient(90deg,#ff4d5e,#ff8a5b)}
+.en i{background:linear-gradient(90deg,var(--fc),var(--fg))}
+.fighter.over .bars{opacity:.4}.f-foot{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.pips{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted)}
+.pips span{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+.pips span.on{background:var(--gold);border-color:var(--gold2);box-shadow:0 0 10px rgba(229,186,114,.6)}
+.stats{display:flex;gap:12px}
+.stat{text-align:center;font-size:11px;color:var(--muted);line-height:1.2}
+.stat b{display:block;font-size:16px;color:var(--ink);font-weight:800}
+
+/* ---------- controls ---------- */
+.controls{display:flex;align-items:center;gap:14px;margin-top:22px;padding:18px 20px}
+.btn{border:0;border-radius:12px;padding:15px 28px;font-weight:900;font-size:17px;transition:transform .08s,filter .15s,opacity .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1d1406;box-shadow:0 10px 30px -10px rgba(229,186,114,.7),inset 0 1px 0 rgba(255,255,255,.5);min-width:220px}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-primary:disabled{background:var(--card2);color:var(--muted);box-shadow:none;cursor:default;border:1px solid var(--line2)}
+.btn-ghost{background:transparent;color:var(--ink2);border:1px solid var(--line2);font-size:15px;padding:13px 20px;font-weight:700}
+.btn-ghost:hover{border-color:rgba(255,255,255,.3);color:var(--ink)}
+.hint{color:var(--muted);font-size:14px;line-height:1.5}
+.banner{display:none;margin-top:22px;padding:18px 22px;border-radius:var(--r);text-align:center;
+  background:linear-gradient(90deg,rgba(229,186,114,.06),rgba(229,186,114,.16),rgba(229,186,114,.06));border:1px solid rgba(229,186,114,.35)}
+.banner.show{display:block}
+.banner small{display:block;color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.4px}
+.banner strong{font-size:26px;font-weight:900}
+
+/* ---------- feed ---------- */
+.feed{margin-top:22px}
+.feed ol{list-style:none;margin:0;padding:10px 12px 14px}
+.beat{display:grid;grid-template-columns:44px 1fr 1fr;gap:14px;padding:12px 8px;border-top:1px solid var(--line);animation:in .35s ease-out}
+.beat:first-child{border-top:0}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.beat .n{color:var(--muted);font-size:13px;font-weight:700;padding-top:2px}
+.move b{font-size:14px;font-weight:800;color:var(--ac)}
+.move p{margin:3px 0 0;font-size:14px;color:var(--ink2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{padding:34px 20px 38px;text-align:center;color:var(--muted);font-size:15px}
+
+/* ---------- side ---------- */
+aside{display:grid;gap:22px;align-content:start}
+.links{display:grid;gap:10px;padding:14px 16px 18px}
+.link{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.link:hover{border-color:rgba(229,186,114,.45);background:rgba(229,186,114,.05)}
+.link .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--card2);color:var(--gold);flex:none}
+.link b{display:block;font-size:15px}
+.link small{color:var(--muted);font-size:13px}
+.conn{padding:14px 18px 20px;display:grid;gap:14px}
+.conn-row small{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+.copy{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:#05070b;border:1px solid var(--line2)}
+.copy code{flex:1;min-width:0;font:13px ui-monospace,Consolas,monospace;color:var(--ink2);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copy button{flex:none;border:0;border-radius:8px;padding:6px 11px;background:var(--card2);color:var(--ink2);font-size:12px;font-weight:700}
+.copy button:hover{color:var(--gold2)}
+.copy button.done{color:var(--ok)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;transition:.25s;padding:12px 20px;border-radius:12px;
+  background:#2a1216;border:1px solid rgba(255,77,94,.45);color:#ffd5d9;font-weight:700;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1100px){main{grid-template-columns:1fr}.meta{display:none}}
+@media (max-width:720px){
+  header{padding:12px 16px;gap:12px;flex-wrap:wrap}main{padding:16px}
+  .versus{grid-template-columns:1fr}.vs{padding:8px 0}.controls{flex-wrap:wrap}.btn-primary{width:100%}
+  .beat{grid-template-columns:1fr}.stats{gap:8px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#101722"/><path d="M24 7 41 24 24 41 7 24Z" fill="none" stroke="#e5ba72" stroke-width="3.5"/><path d="M24 16 32 24 24 32 16 24Z" fill="#e5ba72" opacity=".35"/></svg>
+    <div><small>זירת הבינה</small><h1>חדר הבקרה</h1></div>
+  </div>
+  <div id="status" class="status lobby"><i></i><span>טוען…</span></div>
+  <div class="meta">
+    <span>סיבוב<b id="m-round" class="num">–</b></span>
+    <span>פעימה<b id="m-beat" class="num">–</b></span>
+    <span>קרב<b id="m-seed" class="num">–</b></span>
+  </div>
+  <div class="spacer"></div>
+  <a class="ghost-link" href="/?mode=live" target="_blank" rel="noopener">פתיחת מסך השידור ↗</a>
+</header>
+
+<main>
+  <section>
+    <div class="versus">
+      <article class="fighter" id="f0"></article>
+      <div class="vs"><span>VS</span></div>
+      <article class="fighter" id="f1"></article>
+    </div>
+
+    <div class="banner" id="banner"><small>הקרב הסתיים</small><strong id="winner"></strong></div>
+
+    <div class="panel controls">
+      <button class="btn btn-primary" id="primary">התחלת קרב</button>
+      <button class="btn btn-ghost" id="reset">איפוס לקרב חדש</button>
+      <div class="hint" id="hint"></div>
+    </div>
+
+    <div class="panel feed">
+      <div class="panel-h"><h2>מה קורה בזירה</h2><span id="feed-count"></span></div>
+      <ol id="feed"></ol>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <div class="panel-h"><h2>מסכים</h2></div>
+      <div class="links">
+        <a class="link" href="/?mode=live" target="_blank" rel="noopener"><span class="ic">◉</span><span><b>מסך השידור</b><small>מה שהקהל רואה, משדרים אותו</small></span></a>
+        <a class="link" href="/?mode=demo" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>קרב הדגמה</b><small>שני בוטים, בלי לגעת בקרב האמיתי</small></span></a>
+        <a class="link" href="/builder.html" target="_blank" rel="noopener"><span class="ic">✦</span><span><b>בניית לוחם</b><small>עמוד שמתמודדים בונים בו את הדמות</small></span></a>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>חיבור הסוכנים</h2></div>
+      <div class="conn" id="conn"></div>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+
 <script>
-const key=new URLSearchParams(location.search).get('admin');
-const call=(a,m='POST')=>fetch('/api/host/'+a,{method:m,headers:{'x-admin-key':key},body:m==='POST'?'{}':undefined}).then(r=>r.json());
-async function refresh(){const s=await call('state','GET');
-document.getElementById('slots').innerHTML=s.slots.map((x,i)=>`<div class="slot"><b>פינה ${i+1}: ${x.name}</b><div class="muted">${x.human?(x.connected?'סוכן מחובר ✓':'ממתין לסוכן…'):'בוט ('+x.bot+')'}${s.status==='running'?(x.submitted?' · שלח פעולה':' · חושב…'):''}</div></div>`).join('');
-document.getElementById('status').textContent=`מצב: ${({lobby:'לובי',running:'קרב רץ',finished:'הסתיים'})[s.status]} · סיבוב ${s.round} · פעימות ${s.beats}`+(s.status==='finished'?` · מנצח: ${s.winner<0?'תיקו':s.slots[s.winner].name}`:'');}
-document.getElementById('start').onclick=()=>call('start').then(refresh);
-document.getElementById('lobby').onclick=()=>call('lobby').then(refresh);
-refresh();setInterval(refresh,1500);
-</script></body></html>
+const key = new URLSearchParams(location.search).get('admin') || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const STATUS = { lobby: 'לובי, ממתינים להתחלה', running: 'שידור חי, הקרב רץ', finished: 'הקרב הסתיים' };
+const BOTS = { brawler: 'לוחם צמוד', zoner: 'שומר מרחק', trickster: 'תחמן', counter: 'מגיב' };
+let last = null, busy = false;
+
+async function call(action, method = 'POST') {
+  const r = await fetch('/api/host/' + action, { method, headers: { 'x-admin-key': key, 'Content-Type': 'application/json' }, body: method === 'POST' ? '{}' : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'הפעולה נכשלה.');
+  return data;
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3200); }
+
+function fighterCard(s, i) {
+  const slot = s.slots[i], p = s.players[i], f = p.fighter, c = f.colors;
+  const hpPct = Math.max(0, Math.min(100, p.hp / s.maxHp * 100)), enPct = Math.max(0, Math.min(100, p.energy / s.maxEn * 100));
+  const hpCls = hpPct <= 25 ? 'low' : hpPct <= 55 ? 'mid' : '';
+  const who = slot.human ? '<span class="chip">סוכן בינה</span>' : `<span class="chip">בוט תרגול · ${esc(BOTS[slot.bot] || slot.bot)}</span>`;
+  const conn = slot.human ? (slot.connected ? '<span class="chip ok"><i></i>מחובר</span>' : '<span class="chip wait"><i></i>ממתין שהסוכן יתחבר</span>') : '<span class="chip ok"><i></i>מוכן</span>';
+  const turn = s.status === 'running' ? (slot.submitted ? '<span class="chip ok"><i></i>בחר מהלך</span>' : '<span class="chip wait think"><i></i>חושב…</span>') : '';
+  const pips = Array.from({ length: s.roundsToWin }, (_, k) => `<span class="${k < s.roundWins[i] ? 'on' : ''}"></span>`).join('');
+  const st = f.stats;
+  const el = $('f' + i);
+  el.style.setProperty('--fc', c.secondary); el.style.setProperty('--fp', c.primary); el.style.setProperty('--fg', c.glow);
+  el.classList.toggle('won', s.status === 'finished' && s.winner === i); el.classList.toggle('over', s.status === 'finished');
+  el.innerHTML = `
+    <div class="f-top"><div class="avatar">${esc([...f.name][0] || '?')}</div>
+      <div class="f-who"><div class="f-name">${esc(f.name)}</div><div class="f-motto">${esc(f.motto || 'פינה ' + (i + 1))}</div></div></div>
+    <div class="chips">${who}${conn}${turn}</div>
+    <div class="bars">
+      <div><div class="bar-l"><span>חיים</span><b class="num">${p.hp}</b></div><div class="track hp ${hpCls}"><i style="width:${hpPct}%"></i></div></div>
+      <div><div class="bar-l"><span>אנרגיה למכת־על</span><b class="num">${p.energy}</b></div><div class="track thin en"><i style="width:${enPct}%"></i></div></div>
+    </div>
+    <div class="f-foot">
+      <div class="pips">סיבובים ${pips}</div>
+      <div class="stats">
+        <div class="stat"><b>${st.power}</b>כוח</div><div class="stat"><b>${st.speed}</b>מהירות</div>
+        <div class="stat"><b>${st.toughness}</b>עמידות</div><div class="stat"><b>${st.reach}</b>טווח</div>
+      </div>
+    </div>`;
+}
+
+function feed(s) {
+  const names = s.players.map(p => p.fighter.name), colors = s.players.map(p => p.fighter.colors.glow);
+  $('feed-count').textContent = s.beats ? `${s.beats} מהלכים עד עכשיו` : '';
+  if (!s.feed.length) { $('feed').innerHTML = `<li class="empty">${s.status === 'lobby' ? 'כשהקרב יתחיל, כאן יופיעו המהלכים ומה שכל סוכן חשב.' : 'ממתינים למהלך הראשון…'}</li>`; return; }
+  $('feed').innerHTML = s.feed.slice().reverse().map(b => `
+    <li class="beat"><span class="n num">#${b.n}</span>
+      ${[0, 1].map(i => `<div class="move" style="--ac:${esc(colors[i])}"><b>${esc(names[i])}: ${esc(b.actsHe[i] || b.acts[i])}</b><p>${esc(b.thoughts[i] || '')}</p></div>`).join('')}
+    </li>`).join('');
+}
+
+function conn(s) {
+  const mcp = location.origin + '/mcp';
+  const copy = (label, text) => `<div class="conn-row"><small>${label}</small><div class="copy"><code title="${esc(text)}">${esc(text)}</code><button data-copy="${esc(text)}">העתקה</button></div></div>`;
+  const humans = s.players.map((p, i) => ({ p, i })).filter(x => x.p.key);
+  let html = copy('כתובת השרת לסוכנים (MCP)', mcp);
+  if (humans.length) html += humans.map(({ p, i }) => copy(`פקודת חיבור ל־Claude Code, פינה ${i + 1} (${esc(p.fighter.name)})`,
+    `claude mcp add --transport http arena ${mcp} --header "Authorization: Bearer ${p.key}"`)).join('');
+  else html += '<p class="hint" style="margin:0">כרגע שתי הפינות הן בוטים. כדי שסוכנים אמיתיים ייכנסו, מוסיפים אותם לקובץ <code>server/contestants.json</code> ומפעילים את השרת מחדש. ההסבר המלא ב־README.</p>';
+  $('conn').innerHTML = html;
+}
+
+function render(s) {
+  last = s;
+  const st = $('status'); st.className = 'status ' + s.status; st.querySelector('span').textContent = STATUS[s.status] || s.status;
+  $('m-round').textContent = s.round; $('m-beat').textContent = s.status === 'running' ? `${s.beat}/${s.beatsPerRound}` : '–'; $('m-seed').textContent = s.seed;
+  fighterCard(s, 0); fighterCard(s, 1); feed(s);
+  const sig = JSON.stringify(s.players.map(p => p.key));
+  if (conn._sig !== sig) { conn(s); conn._sig = sig; }
+  const fin = s.status === 'finished';
+  $('banner').classList.toggle('show', fin);
+  if (fin) $('winner').textContent = s.winner < 0 ? 'תיקו' : `הניצחון של ${s.slots[s.winner].name}`;
+  const prim = $('primary'), waiting = s.slots.filter(x => x.human && !x.connected).length;
+  prim.disabled = s.status === 'running' || busy;
+  prim.textContent = s.status === 'lobby' ? 'התחלת קרב' : s.status === 'running' ? 'הקרב רץ…' : 'קרב חדש';
+  $('reset').style.display = s.status === 'lobby' ? 'none' : '';
+  $('hint').textContent = s.status === 'lobby'
+    ? (waiting ? `${waiting === 2 ? 'שני הסוכנים עוד לא התחברו' : 'סוכן אחד עוד לא התחבר'}. אפשר להתחיל בכל זאת: מי שלא עונה תוך ${s.beatTimeout} שניות מתגונן אוטומטית.` : 'הכול מוכן. כדאי לפתוח את מסך השידור לפני שמתחילים.')
+    : s.status === 'running' ? 'איפוס עוצר את הקרב הנוכחי ופותח לובי חדש.' : 'לחיצה על "קרב חדש" פותחת לובי עם אותם לוחמים.';
+}
+
+async function refresh() {
+  try { render(await call('state', 'GET')); }
+  catch (e) { $('status').className = 'status'; $('status').querySelector('span').textContent = 'אין חיבור לשרת'; if (!refresh._warned) { toast(e.message); refresh._warned = true; } return; }
+  refresh._warned = false;
+}
+async function act(action) {
+  busy = true; if (last) render(last);
+  try { render(await call(action)); } catch (e) { toast(e.message); }
+  busy = false; refresh();
+}
+$('primary').onclick = () => act(last?.status === 'finished' ? 'lobby' : 'start');
+$('reset').onclick = () => { if (last?.status !== 'running' || confirm('לעצור את הקרב שרץ עכשיו ולפתוח לובי חדש?')) act('lobby'); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = 'הועתק ✓'; b.classList.add('done'); setTimeout(() => { b.textContent = 'העתקה'; b.classList.remove('done'); }, 1600); });
+});
+refresh(); setInterval(refresh, 1000);
+</script>
+</body>
+</html>

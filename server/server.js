@@ -103,6 +103,14 @@ function createArenaServer(options = {}) {
       winner: fight.match.winner, beats: fight.log.length, slots: slots.map((s, i) => ({ name: s.fighter.name, human: s.human, connected: s.connected, bot: s.bot, submitted: !!fight.beat?.subs[i] })) };
   }
 
+  // the host page only (behind the admin key): looks, health, connection details and the recent feed
+  function hostState() {
+    const m = fight.match, fs = fighters();
+    return { ...state(), roundsToWin: E.ROUNDS_TO_WIN, maxHp: E.MAX_HP, maxEn: E.MAX_EN, beatsPerRound: E.BEATS_PER_ROUND, beatTimeout: beatTimeout / 1000,
+      players: [0, 1].map(i => ({ hp: Math.round(m.p[i].hp), energy: m.p[i].en, fighter: fs[i], key: slots[i].human ? slots[i].key : null })),
+      feed: fight.log.slice(-8).map((b, n, a) => ({ n: fight.log.length - a.length + n + 1, acts: b.acts.map(x => typeof x === 'string' ? x : x?.action ?? x?.id ?? ''), actsHe: b.acts.map(x => E.ACTIONS[typeof x === 'string' ? x : x?.action ?? x?.id]?.he || ''), thoughts: b.thoughts, t: b.t })) };
+  }
+
   /* ---------- the beat loop ---------- */
   function openBeat(f) {
     let release, finish;
@@ -243,7 +251,7 @@ function createArenaServer(options = {}) {
     if (url.pathname.startsWith('/api/host/')) {
       admin(req, url);
       const action = url.pathname.slice('/api/host/'.length);
-      if (action === 'state' && req.method === 'GET') return json(res, 200, state());
+      if (action === 'state' && req.method === 'GET') return json(res, 200, hostState());
       if (req.method !== 'POST') throw problem(405, 'נדרשת בקשת POST.');
       const data = await body(req);
       if (action === 'lobby') return json(res, 200, lobby(typeof data.seed === 'string' && data.seed ? data.seed.slice(0, 64) : undefined));
