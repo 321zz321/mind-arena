@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06080d">
+  <title>זירת הבינה</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23101722'/%3E%3Cpath d='M24 5 43 24 24 43 5 24Z' fill='none' stroke='%23e5ba72' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="hud">
+    <header class="top">
+      <div class="side s0">
+        <div class="nameplate"><span class="pname" id="name0"></span><span class="motto" id="motto0"></span></div>
+        <div class="bar hp"><i id="hpg0" class="ghost"></i><i id="hp0"></i><b id="hpn0">100</b></div>
+        <div class="row"><div class="bar en"><i id="en0"></i></div><div class="pips" id="pips0"></div></div>
+      </div>
+      <div class="center-badge">
+        <div class="brand">זירת הבינה</div>
+        <div class="round" id="round">סיבוב 1</div>
+        <div class="beat"><span id="beat">0</span><small>/30</small></div>
+        <div class="beat-label">פעימה</div>
+      </div>
+      <div class="side s1">
+        <div class="nameplate"><span class="pname" id="name1"></span><span class="motto" id="motto1"></span></div>
+        <div class="bar hp"><i id="hpg1" class="ghost"></i><i id="hp1"></i><b id="hpn1">100</b></div>
+        <div class="row"><div class="bar en"><i id="en1"></i></div><div class="pips" id="pips1"></div></div>
+      </div>
+    </header>
+
+    <section class="mind m0" aria-live="polite">
+      <div class="mind-head"><span class="dot"></span><span id="mlabel0">מה עובר לו בראש</span><span class="thinking" id="think0">חושב<i>.</i><i>.</i><i>.</i></span></div>
+      <p class="thought" id="thought0">…</p>
+      <div class="chip" id="chip0"></div>
+    </section>
+    <section class="mind m1" aria-live="polite">
+      <div class="mind-head"><span class="dot"></span><span id="mlabel1">מה עובר לו בראש</span><span class="thinking" id="think1">חושב<i>.</i><i>.</i><i>.</i></span></div>
+      <p class="thought" id="thought1">…</p>
+      <div class="chip" id="chip1"></div>
+    </section>
+
+    <div id="announce"><span></span></div>
+
+    <footer class="ticker">
+      <span class="live"><i></i> שידור חי</span>
+      <div id="ticker"></div>
+      <span class="mode" id="mode"></span>
+    </footer>
+  </div>
+
+  <section id="intro" class="overlay" hidden>
+    <div class="vs">
+      <div class="card c0"><div class="tag">פינה 1</div><h2 id="iname0"></h2><p id="imotto0"></p><div class="stats" id="istats0"></div></div>
+      <div class="vs-mark">נגד</div>
+      <div class="card c1"><div class="tag">פינה 2</div><h2 id="iname1"></h2><p id="imotto1"></p><div class="stats" id="istats1"></div></div>
+    </div>
+  </section>
+  <section id="results" class="overlay" hidden>
+    <div class="result-card">
+      <span class="eyebrow">הקרב הסתיים</span>
+      <h2 id="rtitle"></h2>
+      <p id="rsub"></p>
+      <div id="rrounds"></div>
+      <div class="actions"><button id="again">קרב חוזר</button><a href="builder.html" class="ghost-btn">בנו לוחם משלכם</a></div>
+    </div>
+  </section>
+  <div id="loading" class="overlay"><div class="result-card"><h2>מדליקים את הזירה…</h2><p id="loading-msg">טוענים את הלוחמים</p></div></div>
+  <noscript>יש להפעיל JavaScript כדי לצפות בקרב.</noscript>
+  <script src="engine.js"></script>
+  <script src="mock.js"></script>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

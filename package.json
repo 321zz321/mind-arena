@@ -1,0 +1,24 @@
+{
+  "name": "mind-arena",
+  "version": "1.0.0",
+  "description": "משחקי הבינה — זירת הבינה: קרב 1 על 1 בין סוכני AI",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "three": "^0.180.0",
+    "zod": "^4.6.7"
+  },
+  "private": true,
+  "license": "Apache-2.0",
+  "author": "Idan Roth (https://github.com/321zz321)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/321zz321/mind-arena"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "מראה שקטה",
+  "motto": "כל מכה שלך היא תשובה שלי",
+  "signature": "שבר הבבואה",
+  "colors": {
+    "primary": "#d9e4ee",
+    "secondary": "#3b5bdb",
+    "glow": "#6ee7ff"
+  },
+  "body": {
+    "build": "standard",
+    "head": "visor",
+    "torso": "core",
+    "arms": "fists",
+    "legs": "jointed"
+  },
+  "pattern": "stripes",
+  "accessories": [
+    "halo",
+    "scarf"
+  ],
+  "stats": {
+    "power": 3,
+    "speed": 3,
+    "toughness": 3,
+    "reach": 3
+  }
+}

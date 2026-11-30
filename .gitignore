@@ -1,0 +1,5 @@
+node_modules/
+server/contestants.json
+_to_delete/
+*.log
+.env

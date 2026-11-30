@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בניית לוחם · זירת הבינה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
+  </script>
+  <style>
+    :root { --gold: #e5ba72; --ink: #f3f5f8; --muted: #9aa4b2; --panel: #0d1118; --line: rgba(255,255,255,.1); --glow: #6ee7ff; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #06080d; color: var(--ink); font-family: Heebo, system-ui, sans-serif; }
+    .layout { display: grid; grid-template-columns: 440px 1fr; height: 100vh; }
+    aside { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; padding: 22px 22px 120px; }
+    h1 { margin: 0; font-size: 26px; font-weight: 900; }
+    .sub { color: var(--muted); margin: 4px 0 18px; font-size: 14px; line-height: 1.5; }
+    fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+    legend { font-size: 12px; font-weight: 800; color: var(--gold); letter-spacing: .6px; margin-bottom: 8px; }
+    label.f { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    input[type=text] { width: 100%; margin-top: 4px; background: #070a10; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 9px 11px; font: inherit; }
+    .colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .colors label { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+    input[type=color] { width: 100%; height: 38px; border: 1px solid var(--line); background: none; border-radius: 8px; padding: 2px; cursor: pointer; }
+    .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .opts .lbl { width: 100%; font-size: 12px; color: var(--muted); }
+    .opts button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: #070a10; color: var(--ink); cursor: pointer; }
+    .opts button.on { background: var(--glow); color: #05070b; border-color: transparent; font-weight: 800; }
+    .opts button:disabled { opacity: .35; cursor: not-allowed; }
+    .stat { display: grid; grid-template-columns: 82px 34px 1fr 34px; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .stat .name { font-size: 14px; font-weight: 700; }
+    .stat .name small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; }
+    .stat button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: #070a10; color: var(--ink); font-size: 18px; cursor: pointer; }
+    .pts { display: flex; gap: 4px; direction: ltr; justify-content: flex-end; }
+    .pts i { flex: 1; height: 12px; border-radius: 3px; background: rgba(255,255,255,.1); }
+    .pts i.on { background: var(--glow); box-shadow: 0 0 8px var(--glow); }
+    .budget { font-size: 14px; padding: 8px 12px; border-radius: 8px; background: #070a10; border: 1px solid var(--line); margin-bottom: 8px; }
+    .budget b { color: var(--gold); }
+    .errors { color: #ff8a7a; font-size: 13px; margin: 6px 0 0; padding-inline-start: 18px; }
+    .actions { position: fixed; bottom: 0; right: 0; width: 440px; padding: 14px 22px; background: linear-gradient(0deg, var(--panel) 70%, transparent); display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions button, .actions a { font: inherit; font-weight: 800; font-size: 14px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: #070a10; color: var(--ink); cursor: pointer; text-decoration: none; }
+    .actions .primary { background: var(--gold); color: #1a1206; border-color: transparent; }
+    .actions button:disabled { opacity: .4; cursor: not-allowed; }
+    main { position: relative; }
+    #preview { width: 100%; height: 100%; display: block; }
+    .poses { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(9,12,18,.7); padding: 6px; border-radius: 12px; border: 1px solid var(--line); }
+    .poses button { white-space: nowrap; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+    .poses button:hover { background: rgba(255,255,255,.08); }
+    .card { position: absolute; top: 18px; right: 18px; background: rgba(9,12,18,.7); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; min-width: 220px; }
+    .card h2 { margin: 0; font-size: 28px; font-weight: 900; }
+    .card p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #1a1206; font-weight: 800; padding: 8px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; }
+    .toast.on { opacity: 1; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; height: auto; } main { order: -1; height: 45vh; } .actions { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <h1>בניית לוחם</h1>
+      <p class="sub">כך הלוחם של הסוכן שלכם ייראה בזירה. בוחרים חלקים מתוך הרשימה, מחלקים <b>12 נקודות</b> בין ארבע התכונות, ושולחים את קובץ ה־JSON למנחה — או נותנים לסוכן לטעון אותו בעצמו עם הכלי <code>set_fighter</code>.</p>
+
+      <fieldset>
+        <legend>זהות</legend>
+        <label class="f">שם הלוחם (עד 24 תווים)<input type="text" id="name" maxlength="24"></label>
+        <label class="f">משפט כניסה (עד 60)<input type="text" id="motto" maxlength="60"></label>
+        <label class="f">שם מכת־העל (עד 24)<input type="text" id="signature" maxlength="24"></label>
+      </fieldset>
+      <fieldset>
+        <legend>צבעים</legend>
+        <div class="colors">
+          <label>עיקרי<input type="color" id="primary"></label>
+          <label>משני<input type="color" id="secondary"></label>
+          <label>זוהר<input type="color" id="glow"></label>
+        </div>
+      </fieldset>
+      <fieldset id="body"><legend>גוף</legend></fieldset>
+      <fieldset id="accs"><legend>אביזרים (עד 2)</legend></fieldset>
+      <fieldset>
+        <legend>תכונות — בדיוק 12 נקודות, 1–5 לכל תכונה</legend>
+        <div class="budget" id="budget"></div>
+        <div id="stats"></div>
+      </fieldset>
+      <ul class="errors" id="errors"></ul>
+    </aside>
+    <main>
+      <canvas id="preview"></canvas>
+      <div class="card"><h2 id="cname"></h2><p id="cmotto"></p></div>
+      <div class="poses">
+        <button data-p="idle">עמידה</button><button data-p="jab">מכה מהירה</button><button data-p="heavy">כבדה</button>
+        <button data-p="sweep">טאטוא</button><button data-p="pulse">גל אנרגיה</button><button data-p="surge">מכת־על</button><button data-p="win">ניצחון</button>
+      </div>
+    </main>
+  </div>
+  <div class="actions">
+    <button class="primary" id="try">נסו בקרב הדגמה</button>
+    <button id="download">הורדת JSON</button>
+    <button id="copy">העתקה</button>
+    <button id="random">אקראי</button>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="engine.js"></script>
+  <script src="mock.js"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { buildFighter } from './fighter.js';
+    const E = window.ArenaEngine, MK = window.ArenaMock;
+    const $ = id => document.getElementById(id);
+    const HE = {
+      build: ['מבנה', { slim: 'רזה', standard: 'רגיל', heavy: 'כבד' }],
+      head: ['ראש', { orb: 'כדור', visor: 'מגן עיניים', box: 'קופסה', horned: 'קרניים', crest: 'כרבולת', mask: 'מסכה' }],
+      torso: ['גו', { plated: 'שריון', core: 'ליבה זוהרת', ribbed: 'טבעות', hooded: 'גלימה' }],
+      arms: ['ידיים', { fists: 'אגרופים', gauntlets: 'כפפות ענק', blades: 'להבים', claws: 'טפרים' }],
+      legs: ['רגליים', { jointed: 'מפרקים', pillars: 'עמודים', springs: 'קפיצים' }],
+      pattern: ['דוגמה', { solid: 'חלק', stripes: 'פסים', panels: 'לוחות', circuit: 'מעגלים' }],
+    };
+    const ACC = { cape: 'גלימה', antenna: 'אנטנה', shoulder_spikes: 'קוצי כתף', halo: 'הילה', scarf: 'צעיף', thrusters: 'מנועי סילון', tail: 'זנב', crown: 'כתר' };
+    const STAT = { power: ['כוח', 'נזק המכות'], speed: ['מהירות', 'צעד ושוויון מהירות'], toughness: ['עמידות', 'פחות נזק נספג'], reach: ['טווח', 'טווח המכות'] };
+
+    let spec;
+    try { spec = JSON.parse(localStorage.getItem('arena.myFighter') || 'null'); } catch (_) {}
+    if (!spec || !E.validateFighter(spec).ok) spec = JSON.parse(JSON.stringify({ ...MK.DEMO_FIGHTERS.counter, name: 'הלוחם שלי', motto: 'נבנה כדי לחשוב מהר' }));
+
+    // ---------- form ----------
+    for (const k of ['name', 'motto', 'signature']) { $(k).value = spec[k] || ''; $(k).oninput = () => { spec[k] = $(k).value; changed(false); }; }
+    for (const k of ['primary', 'secondary', 'glow']) { $(k).value = spec.colors[k]; $(k).oninput = () => { spec.colors[k] = $(k).value; changed(true); }; }
+    function group(parent, key, values, get, set) {
+      const d = document.createElement('div'); d.className = 'opts';
+      d.innerHTML = `<span class="lbl">${HE[key][0]}</span>` + values.map(v => `<button data-v="${v}">${HE[key][1][v]}</button>`).join('');
+      d.onclick = e => { const v = e.target.dataset?.v; if (v) { set(v); changed(true); } };
+      parent.appendChild(d); return () => d.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === get()));
+    }
+    const refreshers = [];
+    for (const k of ['build', 'head', 'torso', 'arms', 'legs']) refreshers.push(group($('body'), k, E.LOOK[k], () => spec.body[k], v => spec.body[k] = v));
+    refreshers.push(group($('body'), 'pattern', E.LOOK.pattern, () => spec.pattern, v => spec.pattern = v));
+    const accBox = document.createElement('div'); accBox.className = 'opts';
+    accBox.innerHTML = E.LOOK.accessories.map(a => `<button data-v="${a}">${ACC[a]}</button>`).join('');
+    accBox.onclick = e => { const v = e.target.dataset?.v; if (!v) return; const s = new Set(spec.accessories); s.has(v) ? s.delete(v) : s.size < E.MAX_ACCESSORIES && s.add(v); spec.accessories = [...s]; changed(true); };
+    $('accs').appendChild(accBox);
+    refreshers.push(() => accBox.querySelectorAll('button').forEach(b => { const on = spec.accessories.includes(b.dataset.v); b.classList.toggle('on', on); b.disabled = !on && spec.accessories.length >= E.MAX_ACCESSORIES; }));
+    $('stats').innerHTML = E.STAT_KEYS.map(k => `<div class="stat"><span class="name">${STAT[k][0]}<small>${STAT[k][1]}</small></span><button data-s="${k}" data-d="-1">−</button><span class="pts" id="p-${k}"></span><button data-s="${k}" data-d="1">+</button></div>`).join('');
+    $('stats').onclick = e => { const k = e.target.dataset?.s; if (!k) return; const n = spec.stats[k] + Number(e.target.dataset.d); if (n >= E.STAT_MIN && n <= E.STAT_MAX) { spec.stats[k] = n; changed(false); } };
+
+    // ---------- preview ----------
+    const canvas = $('preview');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#07090e');
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    scene.add(new THREE.HemisphereLight('#9fb2ff', '#101418', 0.8));
+    const key = new THREE.SpotLight('#fff', 80, 20, 0.6, 0.5, 1.5); key.position.set(3, 7, 5); key.castShadow = true; scene.add(key);
+    const rim = new THREE.DirectionalLight('#ffffff', 1.2); rim.position.set(-4, 3, -4); scene.add(rim);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshStandardMaterial({ color: '#151a22', metalness: .4, roughness: .5 }));
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.025, 8, 96).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff' })); scene.add(ring);
+    let fig = null, spin = 0.6;
+    function rebuild() {
+      if (fig) scene.remove(fig.root);
+      fig = buildFighter(E.normalizeFighter({ ...spec, name: spec.name || '?' }));
+      fig.root.position.set(0, 0, 0); scene.add(fig.root);
+      ring.material.color.set(spec.colors.glow);
+      document.documentElement.style.setProperty('--glow', spec.colors.glow);
+    }
+    function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    addEventListener('resize', resize);
+    let t = 0, last = performance.now(), drag = null, yaw = 0.7;
+    canvas.onpointerdown = e => { drag = e.clientX; spin = 0; }; addEventListener('pointerup', () => drag = null);
+    addEventListener('pointermove', e => { if (drag !== null) { yaw += (e.clientX - drag) * 0.01; drag = e.clientX; } });
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; yaw += spin * dt;
+      if (canvas.width !== Math.floor(canvas.clientWidth * renderer.getPixelRatio())) resize();
+      camera.position.set(Math.sin(yaw) * 7.2, 2.1, Math.cos(yaw) * 7.2); camera.lookAt(0, 1.0, 0);
+      fig && fig.update(dt); renderer.render(scene, camera); requestAnimationFrame(loop);
+    }
+    const SEQ = { jab: ['jabWind', 'jabHit'], heavy: ['heavyWind', 'heavyHit'], sweep: ['sweepWind', 'sweepHit'], pulse: ['pulseWind', 'pulseHit'], surge: ['surgeWind', 'surgeHit'], win: ['win', 'win'], idle: ['idle', 'idle'] };
+    document.querySelector('.poses').onclick = e => {
+      const p = e.target.dataset?.p; if (!p || !fig) return;
+      fig.idle = false; fig.pose(SEQ[p][0], 10);
+      setTimeout(() => fig.pose(SEQ[p][1], 20), p === 'heavy' || p === 'surge' ? 450 : 260);
+      if (p !== 'win') setTimeout(() => { fig.pose('idle', 6); fig.idle = true; }, 1300);
+    };
+
+    // ---------- state ----------
+    function changed(look) {
+      const v = E.validateFighter(spec);
+      const total = E.STAT_KEYS.reduce((s, k) => s + spec.stats[k], 0), left = E.STAT_BUDGET - total;
+      $('budget').innerHTML = left === 0 ? 'כל <b>12</b> הנקודות חולקו ✓' : left > 0 ? `נותרו <b>${left}</b> נקודות לחלק` : `חרגתם ב־<b>${-left}</b> נקודות`;
+      E.STAT_KEYS.forEach(k => $('p-' + k).innerHTML = [1, 2, 3, 4, 5].map(n => `<i class="${n <= spec.stats[k] ? 'on' : ''}"></i>`).join(''));
+      $('errors').innerHTML = v.ok ? '' : v.errors.map(e => `<li>${e}</li>`).join('');
+      ['try', 'download', 'copy'].forEach(id => $(id).disabled = !v.ok);
+      $('cname').textContent = spec.name || 'ללא שם'; $('cmotto').textContent = spec.motto || '';
+      refreshers.forEach(f => f());
+      if (look) rebuild();
+      if (v.ok) try { localStorage.setItem('arena.myFighter', JSON.stringify(E.normalizeFighter(spec))); } catch (_) {}
+    }
+    const out = () => JSON.stringify(E.normalizeFighter(spec), null, 2);
+    const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 1600); };
+    $('download').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out()], { type: 'application/json' })); a.download = (spec.name || 'fighter').replace(/[^\p{L}\p{N}_-]+/gu, '_') + '.json'; a.click(); };
+    $('copy').onclick = async () => { try { await navigator.clipboard.writeText(out()); toast('הועתק'); } catch (_) { toast('ההעתקה נחסמה בדפדפן'); } };
+    $('try').onclick = () => { location.href = 'index.html?mode=demo&a=mine'; };
+    $('random').onclick = () => {
+      const r = a => a[Math.floor(Math.random() * a.length)], hex = () => '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
+      spec.colors = { primary: hex(), secondary: hex(), glow: hex() };
+      for (const k of ['build', 'head', 'torso', 'arms', 'legs']) spec.body[k] = r(E.LOOK[k]);
+      spec.pattern = r(E.LOOK.pattern); spec.accessories = [...new Set([r(E.LOOK.accessories), r(E.LOOK.accessories)])];
+      let s; do { s = E.STAT_KEYS.map(() => 1 + Math.floor(Math.random() * 5)); } while (s.reduce((a, b) => a + b) !== E.STAT_BUDGET);
+      E.STAT_KEYS.forEach((k, i) => spec.stats[k] = s[i]);
+      ['primary', 'secondary', 'glow'].forEach(k => $(k).value = spec.colors[k]);
+      changed(true);
+    };
+    resize(); changed(true); requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

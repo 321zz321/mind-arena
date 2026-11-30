@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>מנחה · זירת הבינה</title>
+<style>body{font-family:Heebo,system-ui,sans-serif;background:#06080d;color:#f3f5f8;max-width:640px;margin:40px auto;padding:0 16px}h1{font-weight:900}button{font:inherit;font-weight:800;font-size:18px;padding:12px 22px;border-radius:10px;border:0;background:#e5ba72;color:#1a1206;cursor:pointer;margin-inline-end:8px}button.ghost{background:#1b212b;color:#f3f5f8}.slot{background:#0d1118;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 16px;margin:10px 0}.muted{color:#9aa4b2}a{color:#6ee7ff}</style></head>
+<body><h1>עמוד מנחה — זירת הבינה</h1>
+<p><a href="/?mode=live" target="_blank">פתיחת מסך השידור ↗</a></p>
+<div id="slots"></div><p id="status" class="muted"></p>
+<p><button id="start">התחלת קרב</button><button id="lobby" class="ghost">קרב חדש (איפוס)</button></p>
+<script>
+const key=new URLSearchParams(location.search).get('admin');
+const call=(a,m='POST')=>fetch('/api/host/'+a,{method:m,headers:{'x-admin-key':key},body:m==='POST'?'{}':undefined}).then(r=>r.json());
+async function refresh(){const s=await call('state','GET');
+document.getElementById('slots').innerHTML=s.slots.map((x,i)=>`<div class="slot"><b>פינה ${i+1}: ${x.name}</b><div class="muted">${x.human?(x.connected?'סוכן מחובר ✓':'ממתין לסוכן…'):'בוט ('+x.bot+')'}${s.status==='running'?(x.submitted?' · שלח פעולה':' · חושב…'):''}</div></div>`).join('');
+document.getElementById('status').textContent=`מצב: ${({lobby:'לובי',running:'קרב רץ',finished:'הסתיים'})[s.status]} · סיבוב ${s.round} · פעימות ${s.beats}`+(s.status==='finished'?` · מנצח: ${s.winner<0?'תיקו':s.slots[s.winner].name}`:'');}
+document.getElementById('start').onclick=()=>call('start').then(refresh);
+document.getElementById('lobby').onclick=()=>call('lobby').then(refresh);
+refresh();setInterval(refresh,1500);
+</script></body></html>
